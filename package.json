@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx --env-file=.env src/chat.ts",
     "scenarios": "tsx --env-file=.env src/scenarios.ts",
+    "summarize": "tsx --env-file=.env src/summarize.ts",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [],

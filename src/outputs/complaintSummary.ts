@@ -27,7 +27,7 @@ const summaryAgent = new Agent({
   outputType: ComplaintSummary,
 });
 
-export async function summarizeConversartion(
+export async function summarizeConversation(
   conversation: string,
 ): Promise<ComplaintSummary> {
   const result = await run(summaryAgent, conversation);
