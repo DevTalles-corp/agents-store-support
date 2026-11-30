@@ -1,4 +1,6 @@
+import { Agent, run } from "@openai/agents";
 import z from "zod";
+import { MODEL } from "../config.js";
 
 export const ComplaintSummary = z.object({
   category: z.enum([
@@ -15,4 +17,21 @@ export const ComplaintSummary = z.object({
   requestsRefund: z.boolean(),
 });
 
-export type CompaintSummary = z.infer<typeof ComplaintSummary>;
+export type ComplaintSummary = z.infer<typeof ComplaintSummary>;
+
+const summaryAgent = new Agent({
+  name: "Complaint Summary Agent",
+  instructions:
+    "Lee una conversación de soporte y generas un resumen para el equipo interno",
+  model: MODEL,
+  outputType: ComplaintSummary,
+});
+
+export async function summarizeConversartion(
+  conversation: string,
+): Promise<ComplaintSummary> {
+  const result = await run(summaryAgent, conversation);
+  if (!result.finalOutput) throw new Error("El agente no devolvió un resumen");
+
+  return result.finalOutput;
+}
