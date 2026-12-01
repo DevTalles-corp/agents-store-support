@@ -5,6 +5,7 @@ import {
   OutputGuardrailTripwireTriggered,
   run,
   RunContext,
+  withTrace,
 } from "@openai/agents";
 import { MODEL } from "./config.js";
 import * as readline from "node:readline/promises";
@@ -34,7 +35,7 @@ try {
     input: process.stdin,
     output: process.stdout,
   });
-  const session = new FileSession("C-001");
+  const session = new FileSession(customer.id);
   console.log(
     'Chat de soporte. Escribe "salir" para terminar o "/borrar" para olvidar la conversación.\n',
   );
@@ -51,31 +52,52 @@ try {
 
     let result;
     try {
-      result = await run(triageAgent, message, {
-        context,
-        session,
-        sessionInputCallback: lastItems(30),
-        maxTurns: 10,
-      });
-      //Aprobación humana
-      while (result.interruptions.length > 0) {
-        for (const pending of result.interruptions) {
-          const response = await terminal.question(
-            `\n${pending.agent.name} quiere ejecutar ${pending.name} con ${pending.arguments}\n¿Aprobar? (s/n): `,
-          );
-          if (response.toLocaleLowerCase() === "s") {
-            result.state.approve(pending);
-          } else {
-            result.state.reject(pending, {
-              message: "El equipo rechazó reembolso",
+      await withTrace(
+        "Atención al cliente",
+        async () => {
+          result = await run(triageAgent, message, {
+            context,
+            session,
+            sessionInputCallback: lastItems(30),
+            maxTurns: 10,
+          });
+          //Aprobación humana
+          while (result.interruptions.length > 0) {
+            for (const pending of result.interruptions) {
+              const response = await terminal.question(
+                `\n${pending.agent.name} quiere ejecutar ${pending.name} con ${pending.arguments}\n¿Aprobar? (s/n): `,
+              );
+              if (response.toLocaleLowerCase() === "s") {
+                result.state.approve(pending);
+              } else {
+                result.state.reject(pending, {
+                  message: "El equipo rechazó reembolso",
+                });
+              }
+            }
+            result = await run(triageAgent, result.state, {
+              session,
+              maxTurns: 10,
             });
           }
-        }
-        result = await run(triageAgent, result.state, {
-          session,
-          maxTurns: 10,
-        });
-      }
+          for (const item of result.newItems) {
+            if (item.type === "handoff_output_item") {
+              console.log(
+                `🔀 ${item.sourceAgent.name} → ${item.targetAgent.name}`,
+              );
+            } else if (
+              item.type === "tool_call_item" &&
+              item.rawItem.type === "function_call"
+            ) {
+              console.log(`🔧 ${item.rawItem.name}(${item.rawItem.arguments})`);
+            } else if (item.type === "message_output_item") {
+              console.log(`\n[${item.agent.name}] ${item.content}`);
+            }
+          }
+          console.log(`-- Asistente: ${result.finalOutput}\n`);
+        },
+        { groupId: customer.id, metadata: { channel: "terminal" } },
+      );
     } catch (error) {
       if (error instanceof InputGuardrailTripwireTriggered) {
         const { guardrail, output } = error.result;
@@ -104,20 +126,6 @@ try {
         throw error;
       }
     }
-
-    for (const item of result.newItems) {
-      if (item.type === "handoff_output_item") {
-        console.log(`🔀 ${item.sourceAgent.name} → ${item.targetAgent.name}`);
-      } else if (
-        item.type === "tool_call_item" &&
-        item.rawItem.type === "function_call"
-      ) {
-        console.log(`🔧 ${item.rawItem.name}(${item.rawItem.arguments})`);
-      } else if (item.type === "message_output_item") {
-        console.log(`\n[${item.agent.name}] ${item.content}`);
-      }
-    }
-    console.log(`Asistente: ${result.finalOutput}\n`);
   }
   terminal.close();
 } catch (error) {
