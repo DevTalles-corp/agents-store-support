@@ -9,3 +9,4 @@ export function costUSD(usage: Usage): number {
     1_000_000
   );
 }
+
