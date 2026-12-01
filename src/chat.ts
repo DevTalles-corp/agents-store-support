@@ -16,6 +16,7 @@ import { findCustomer } from "./data/store.js";
 import { StoreContext } from "./context.js";
 import { getProductTool, searchProductsTool } from "./tools/products.js";
 import { triageAgent } from "./agents/triage.js";
+import { costUSD } from "./costs.js";
 
 try {
   if (!process.env.OPENAI_API_KEY) {
@@ -95,6 +96,10 @@ try {
             }
           }
           console.log(`-- Asistente: ${result.finalOutput}\n`);
+          const usage = result.state.usage;
+          console.log(
+            `${usage.requests} llamadas\n- ${usage.inputTokens} + ${usage.outputTokens} tokens\n- USD ${costUSD(usage).toFixed(5)}\n`,
+          );
         },
         { groupId: customer.id, metadata: { channel: "terminal" } },
       );
