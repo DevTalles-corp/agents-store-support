@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Soporte de la tienda</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%8D%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <div class="brand">
+        <span class="brand__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 8h14l1 12H4L5 8Zm4 2V7a3 3 0 1 1 6 0v3" /></svg>
+        </span>
+        <div>
+          <span class="brand__name">Nexo</span>
+          <span class="brand__detail">Tienda de tecnología</span>
+        </div>
+      </div>
+      <div class="customer">
+        <label for="customer">Cliente</label>
+        <select id="customer">
+          <option value="C-001">Ana Rojas</option>
+          <option value="C-002">Luis Sandoval</option>
+          <option value="C-003">Carla Mendoza</option>
+          <option value="C-004">Diego Torres</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="chat panel" aria-labelledby="chat-title">
+      <header class="panel-header chat__header">
+        <span class="chat__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.8-3.6A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h.01m3.5 0h.01m3.49 0h.01"/></svg>
+        </span>
+        <div>
+          <h1 id="chat-title">Soporte de la tienda</h1>
+          <p>Asistente de compras y pedidos</p>
+        </div>
+      </header>
+      <ol id="messages" aria-label="Mensajes del chat" aria-live="polite" tabindex="0"></ol>
+      <p id="status" role="status" hidden></p>
+      <section id="approval" aria-labelledby="approval-title" hidden>
+        <h2 id="approval-title">Confirmación de reembolso</h2>
+        <p id="approval-text"></p>
+        <div class="approval__actions">
+          <button id="reject" type="button">Rechazar</button>
+          <button id="approve" type="button">Aprobar</button>
+        </div>
+      </section>
+      <form id="form" aria-label="Escribir un mensaje">
+        <label class="visually-hidden" for="chat-input">Tu mensaje</label>
+        <input id="chat-input" type="text" maxlength="1000" autocomplete="off" placeholder="Escribe tu mensaje…">
+        <button id="mic" class="mic" type="button" aria-label="Hablar con el asistente">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11v1a6.5 6.5 0 0 0 13 0v-1M12 18.5V22m-3 0h6"/></svg>
+        </button>
+        <button class="send" type="submit">Enviar
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 14-7-4 14-3-7H5Zm7 0 7-7"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <aside class="catalog panel" aria-labelledby="catalog-title">
+      <header class="panel-header catalog__header">
+        <h2 id="catalog-title">Catálogo</h2>
+        <p>Elige un producto para consultar.</p>
+        <div class="filters" role="group" aria-label="Categorías de productos">
+          <button type="button" data-category="audio" aria-pressed="true">Audio</button>
+          <button type="button" data-category="accessories" aria-pressed="false">Accesorios</button>
+          <button type="button" data-category="wearables" aria-pressed="false">Wearables</button>
+        </div>
+      </header>
+      <ul id="catalog-products" class="products" aria-label="Productos del catálogo"></ul>
+    </aside>
+  </main>
+  <script src="chat.js"></script>
+</body>
+</html>
