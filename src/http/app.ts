@@ -3,6 +3,8 @@ import { Hono } from "hono";
 import { StoreContext } from "../context.js";
 import { findCustomer } from "../data/store.js";
 import { streamReply } from "./chat.js";
+import { FileSession } from "../memory/fileSession.js";
+import { toMessages } from "../memory/messages.js";
 
 type Variables = { context: StoreContext };
 
@@ -22,6 +24,11 @@ app.post("/api/chat", async (c) => {
   if (!message?.trim()) return c.json({ error: "El mensaje está vacío." }, 401);
 
   return streamReply(c, c.var.context, message.slice(0, 1000));
+});
+
+app.get("/api/history", async (c) => {
+  const items = await new FileSession(c.var.context.customerId).getItems();
+  return c.json(toMessages(items));
 });
 
 app.use("/*", serveStatic({ root: "./public" }));

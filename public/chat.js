@@ -329,4 +329,20 @@ form.addEventListener('submit', async(event)=>{
   await sendMessage('/api/chat',{message});
   form.querySelector('[type=submit]').disabled = false;
   chatInput.focus();
-})
+});
+
+async function loadHistory() {
+  messageList.replaceChildren();
+  const response = await fetch('/api/history',{headers:{'x-customer-id': currentCustomerId()}});
+  const messages = await response.json();
+  for (const message of messages) {
+    addMessage(message.role, message.text);
+  }
+}
+
+customerSelect.addEventListener('change', ()=>{
+  localStorage.setItem('customerId', currentCustomerId());
+  loadHistory();
+});
+
+loadHistory();
