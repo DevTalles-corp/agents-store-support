@@ -255,3 +255,67 @@ try {
 renderCatalog('audio');
 
 // ---- Lógica de red: la escribimos en la sección 10 ----
+const TOOL_LABELS = {
+  get_order: 'Consultando tu pedido…',
+  list_my_orders: 'Buscando tus pedidos…',
+  search_products: 'Buscando en el catálogo…',
+  get_product: 'Revisando el producto…',
+  create_complaint: 'Registrando tu reclamo…',
+  ask_policies: 'Revisando las políticas…',
+  request_refund: 'Preparando el reembolso…',
+};
+
+async function sendMessage(url, body) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json', 'x-customer-id': currentCustomerId()},
+    body: JSON.stringify(body)
+  });
+
+  if(!response.ok)
+  {
+    const {error} = await response.json();
+    addMessage('assistant', error ?? 'Ocurrió un error.');
+    return;
+  }
+
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let pending= '';
+  let bubble=null;
+  let agent='';
+  while(true)
+  {
+    const {value, done } = await reader.read();
+    if(done) break;
+    pending += value;
+    const lines = pending.split('/n');
+    pending = lines.pop();
+
+    for (const line of lines) {
+      if(!line.trim()) continue;
+
+      const event = JSON.parse(line);
+      switch (event.type) {
+        case 'agent':
+          agent = event.name;
+          break;
+        case 'tool':
+          showStatus(TOOL_LABELS[event.name]?? 'Trabajando..');
+          break;
+        
+        case 'text':
+          hideStatus();
+          bubble ??= addMessage('assistant','', agent);
+          bubble.body.textContent += event.delta;
+          messageList.scrollTop = messageList.scrollHeight;
+          break;
+        
+        case 'done':
+          hideStatus();
+          break;
+      }
+      
+    }
+  }
+
+}
