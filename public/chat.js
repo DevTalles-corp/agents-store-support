@@ -288,7 +288,7 @@ async function sendMessage(url, body) {
     const {value, done } = await reader.read();
     if(done) break;
     pending += value;
-    const lines = pending.split('/n');
+    const lines = pending.split('\n');
     pending = lines.pop();
 
     for (const line of lines) {
@@ -314,8 +314,19 @@ async function sendMessage(url, body) {
           hideStatus();
           break;
       }
-      
     }
   }
-
 }
+
+form.addEventListener('submit', async(event)=>{
+  event.preventDefault();
+  const message = chatInput.value.trim();
+  if(!message) return;
+
+  chatInput.value= '';
+  addMessage('user', message);
+  form.querySelector('[type=submit]').disabled = true;
+  await sendMessage('/api/chat',{message});
+  form.querySelector('[type=submit]').disabled = false;
+  chatInput.focus();
+})
