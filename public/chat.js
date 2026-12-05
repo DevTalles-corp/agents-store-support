@@ -309,6 +309,12 @@ async function sendMessage(url, body) {
           bubble.body.textContent += event.delta;
           messageList.scrollTop = messageList.scrollHeight;
           break;
+
+        case 'replace':
+          hideStatus();
+          bubble ??= addMessage('assistant','', agent);
+          bubble.body.textContent += event.text;
+          break;
         
         case 'done':
           hideStatus();

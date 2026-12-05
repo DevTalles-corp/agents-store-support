@@ -3,5 +3,5 @@ export type ChatEvent =
   | { type: "tool"; name: string }
   | { type: "text"; delta: string }
   | { type: "approval"; tool: string; args: string }
-  | { type: "replace"; name: string }
+  | { type: "replace"; text: string }
   | { type: "done" };
