@@ -5,6 +5,7 @@ import { findCustomer } from "../data/store.js";
 import { streamReply } from "./chat.js";
 import { FileSession } from "../memory/fileSession.js";
 import { toMessages } from "../memory/messages.js";
+import { rateLimitePerMinute } from "./rateLimit.js";
 
 type Variables = { context: StoreContext };
 
@@ -18,6 +19,8 @@ app.use("/api/*", async (c, next) => {
   c.set("context", { customerId: customer.id, name: customer.name });
   await next();
 });
+
+app.use("/api/chat", rateLimitePerMinute(20));
 
 app.post("/api/chat", async (c) => {
   const { message } = await c.req.json<{ message?: string }>();
