@@ -8,6 +8,7 @@
     "web": "tsx watch --env-file=.env src/server.ts",
     "scenarios": "tsx --env-file=.env src/scenarios.ts",
     "summarize": "tsx --env-file=.env src/summarize.ts",
+    "voice": "esbuild web/voice.ts --bundle --minify --format=esm --outfile=public/voice.js",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [],
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
