@@ -38,7 +38,7 @@ app.get("/api/history", async (c) => {
 app.use("/api/voice/*", rateLimitePerMinute(5));
 
 app.post("/api/voice/token", async (c) =>
-  c.json({ token: createTemporalToken() }),
+  c.json({ token: await createTemporalToken() }),
 );
 
 app.use("/*", serveStatic({ root: "./public" }));

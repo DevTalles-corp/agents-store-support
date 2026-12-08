@@ -2,7 +2,7 @@ import { RealtimeAgent, RealtimeSession } from "@openai/agents/realtime";
 
 const VOICE_MODEL = "gpt-realtime-2.1-mini";
 
-const micButtom = document.querySelector<HTMLButtonElement>("#mic")!;
+const micButton = document.querySelector<HTMLButtonElement>("#mic")!;
 const customerSelect = document.querySelector<HTMLSelectElement>("#customer")!;
 
 const agent = new RealtimeAgent({
@@ -12,3 +12,28 @@ const agent = new RealtimeAgent({
 });
 
 let session: RealtimeSession | null = null;
+
+async function start() {
+  micButton.disabled = true;
+  const response = await fetch("/api/voice/token", {
+    method: "POST",
+    headers: { "x-customer-id": customerSelect.value },
+  });
+  const { token } = await response.json();
+  if (!token) {
+    micButton.disabled = false;
+    alert("No se pudo iniciar la voz. Intente de nuevo.");
+    return;
+  }
+  session = new RealtimeSession(agent, { model: VOICE_MODEL });
+  await session.connect({ apiKey: token });
+  micButton.classList.add("active");
+  micButton.disabled = false;
+}
+function stop() {
+  session?.close();
+  session = null;
+  micButton.classList.remove("active");
+}
+
+micButton.addEventListener("click", () => (session ? stop() : start()));
