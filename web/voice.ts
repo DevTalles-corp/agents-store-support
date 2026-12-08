@@ -1,4 +1,10 @@
 import { RealtimeAgent, RealtimeSession } from "@openai/agents/realtime";
+import { TONE } from "../src/shared/instructions";
+
+const VOICE_STYLE = `${TONE} 
+Estás hablando por voz.
+Responde en una o dos frases, sin listas ni símbolos, y lee los precios con palabras. 
+`;
 
 const VOICE_MODEL = "gpt-realtime-2.1-mini";
 
