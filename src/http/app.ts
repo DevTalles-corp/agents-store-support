@@ -1,12 +1,22 @@
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
 import { StoreContext } from "../context.js";
-import { findCustomer } from "../data/store.js";
+import {
+  filterProducts,
+  findCustomer,
+  findOrder,
+  getCustomerOrders,
+  saveComplaint,
+} from "../data/store.js";
 import { streamReply } from "./chat.js";
 import { FileSession } from "../memory/fileSession.js";
 import { toMessages } from "../memory/messages.js";
 import { rateLimitePerMinute } from "./rateLimit.js";
 import { createTemporalToken } from "./voice.js";
+import {
+  createComplaintParams,
+  searchProductsParams,
+} from "../shared/schemas.js";
 
 type Variables = { context: StoreContext };
 
@@ -40,5 +50,39 @@ app.use("/api/voice/*", rateLimitePerMinute(5));
 app.post("/api/voice/token", async (c) =>
   c.json({ token: await createTemporalToken() }),
 );
+
+app.get("/api/orders", async (c) =>
+  c.json(await getCustomerOrders(c.var.context.customerId)),
+);
+
+app.get("/api/orders/:orderNumber", async (c) => {
+  const order = await findOrder(c.req.param("orderNumber"));
+  if (!order || order.customerId !== c.var.context.customerId) {
+    return c.json({ error: "Pedido no encontrado" }, 404);
+  }
+  return c.json(order);
+});
+
+app.post("/api/products/search", async (c) => {
+  const filter = searchProductsParams.safeParse(await c.req.json());
+  if (!filter.success)
+    return c.json({ error: "Datos de búsqueda inválidos" }, 400);
+  return c.json(await filterProducts(filter.data));
+});
+
+app.post("/api/complaints", async (c) => {
+  const parsed = createComplaintParams.safeParse(await c.req.json());
+  if (!parsed.success)
+    return c.json({ error: "Datos del reclamo inválidos" }, 400);
+  const data = parsed.data;
+  const order = await findOrder(data.orderNumber);
+  if (!order || order.customerId !== c.var.context.customerId) {
+    return c.json({ error: "Pedido no encontrado" }, 404);
+  }
+  return c.json(
+    await saveComplaint({ ...data, customerId: c.var.context.customerId }),
+    201,
+  );
+});
 
 app.use("/*", serveStatic({ root: "./public" }));
