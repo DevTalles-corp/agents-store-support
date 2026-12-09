@@ -1,5 +1,9 @@
 import { RealtimeAgent, RealtimeSession, tool } from "@openai/agents/realtime";
-import { TONE } from "../src/shared/instructions";
+import {
+  ORDER_INTRUCTIONS,
+  PRODUCTS_INSTRUCTIONS,
+  TONE,
+} from "../src/shared/instructions";
 import { GetOrderParams, searchProductsParams } from "../src/shared/schemas";
 import z from "zod";
 
@@ -12,11 +16,6 @@ const VOICE_MODEL = "gpt-realtime-2.1-mini";
 
 const micButton = document.querySelector<HTMLButtonElement>("#mic")!;
 const customerSelect = document.querySelector<HTMLSelectElement>("#customer")!;
-
-const agent = new RealtimeAgent({
-  name: "Voice Assistant",
-  instructions: VOICE_STYLE,
-});
 
 let session: RealtimeSession | null = null;
 
@@ -62,6 +61,33 @@ const searchProductsTool = tool({
     }),
 });
 
+const ordersVoiceAgent = new RealtimeAgent({
+  name: "Orders Agent",
+  handoffDescription: "Estado de pedidos y fechas de entrega.",
+  instructions: `${ORDER_INTRUCTIONS}\n${VOICE_STYLE}`,
+  tools: [getOrderTool, listMyOrdersTool],
+});
+
+const productsVoiceAgent = new RealtimeAgent({
+  name: "Products Agent",
+  handoffDescription: "Dudas sobre productos, precios y stock.",
+  instructions: `${PRODUCTS_INSTRUCTIONS}\n${VOICE_STYLE}`,
+  tools: [searchProductsTool],
+});
+
+const triageVoiceAgent = new RealtimeAgent({
+  name: "Triage Agent",
+  instructions: `Eres el primer contacto del soporte por voz de la tienda.
+Saluda brevemente y deriva al especialista adecuado: pedidos, productos.
+Solo atiendes temas de la tienda.
+${VOICE_STYLE}`,
+  handoffs: [ordersVoiceAgent, productsVoiceAgent],
+});
+
+for (const specialist of [ordersVoiceAgent, productsVoiceAgent]) {
+  specialist.handoffs = [triageVoiceAgent];
+}
+
 async function start() {
   micButton.disabled = true;
   const response = await fetch("/api/voice/token", {
@@ -74,7 +100,7 @@ async function start() {
     alert("No se pudo iniciar la voz. Intente de nuevo.");
     return;
   }
-  session = new RealtimeSession(agent, { model: VOICE_MODEL });
+  session = new RealtimeSession(triageVoiceAgent, { model: VOICE_MODEL });
   await session.connect({ apiKey: token });
   micButton.classList.add("active");
   micButton.disabled = false;
