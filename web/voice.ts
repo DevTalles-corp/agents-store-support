@@ -6,6 +6,7 @@ import {
 } from "../src/shared/instructions";
 import { GetOrderParams, searchProductsParams } from "../src/shared/schemas";
 import z from "zod";
+import { TypeOf } from "zod/v3";
 
 const VOICE_STYLE = `${TONE} 
 Estás hablando por voz.
@@ -18,6 +19,20 @@ const micButton = document.querySelector<HTMLButtonElement>("#mic")!;
 const customerSelect = document.querySelector<HTMLSelectElement>("#customer")!;
 
 let session: RealtimeSession | null = null;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function createSession() {
+  const newSession = new RealtimeSession(triageVoiceAgent, {
+    model: VOICE_MODEL,
+    workflowName: "Voice Support",
+    groupId: customerSelect.value,
+  });
+  newSession.on("error", (event) => {
+    console.error(`Error en la sesión de voz`, event.error);
+    stop();
+  });
+  return newSession;
+}
 
 async function api(path: string, options: RequestInit = {}) {
   const response = await fetch(path, {
@@ -100,12 +115,15 @@ async function start() {
     alert("No se pudo iniciar la voz. Intente de nuevo.");
     return;
   }
-  session = new RealtimeSession(triageVoiceAgent, { model: VOICE_MODEL });
+  session = createSession();
   await session.connect({ apiKey: token });
   micButton.classList.add("active");
   micButton.disabled = false;
+  // Corte automático
+  timer = setTimeout(stop, 5 * 60_000);
 }
 function stop() {
+  clearTimeout(timer);
   session?.close();
   session = null;
   micButton.classList.remove("active");
