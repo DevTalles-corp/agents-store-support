@@ -10,7 +10,8 @@
     "summarize": "tsx --env-file=.env src/summarize.ts",
     "voice": "esbuild web/voice.ts --bundle --minify --format=esm --outfile=public/voice.js",
     "typecheck": "tsc --noEmit",
-    "build": "tsc && npm run voice"
+    "build": "tsc && npm run voice",
+    "start":"node dist/server.js"
   },
   "keywords": [],
   "author": "",
