@@ -9,7 +9,8 @@
     "scenarios": "tsx --env-file=.env src/scenarios.ts",
     "summarize": "tsx --env-file=.env src/summarize.ts",
     "voice": "esbuild web/voice.ts --bundle --minify --format=esm --outfile=public/voice.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && npm run voice"
   },
   "keywords": [],
   "author": "",
