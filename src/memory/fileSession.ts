@@ -2,7 +2,8 @@ import { AgentInputItem, Session } from "@openai/agents";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-const historyDir = path.join(process.cwd(), "history");
+const historyDir =
+  process.env.HISTORY_DIR ?? path.join(process.cwd(), "history");
 
 export class FileSession implements Session {
   private readonly filePath: string;
